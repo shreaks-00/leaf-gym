@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<title>All Videos — LEAF GYM</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --black: #0a0a0a; --charcoal: #111111; --card: #161616; --card-h: #1e1e1e;
+    --border: #222222; --red: #e63329; --red-dim: #8c1e1a;
+    --white: #f5f0eb; --gray: #7a7672; --light: #c8c2bb;
+    --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--black); color: var(--white); font-family: 'DM Sans', sans-serif; font-weight: 300; overflow-x: hidden; }
+
+  /* cursor */
+  .cursor, .cursor-ring { display: none; pointer-events: none; }
+  @media (pointer: fine) {
+    body { cursor: none; }
+    .cursor { display: block; position: fixed; width: 10px; height: 10px; background: var(--red); border-radius: 50%; z-index: 9999; mix-blend-mode: difference; }
+    .cursor-ring { display: block; position: fixed; width: 36px; height: 36px; border: 1px solid rgba(230,51,41,0.5); border-radius: 50%; z-index: 9998; transition: all 0.22s ease; }
+  }
+
+  /* ══ NAV ══ */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: calc(var(--safe-t) + 12px) 20px 12px;
+    background: rgba(10,10,10,0.96); border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 4px; color: var(--white); text-decoration: none; }
+  .logo span { color: var(--red); }
+  .nav-right { display: flex; gap: 16px; align-items: center; }
+  .nav-back { color: var(--gray); text-decoration: none; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; font-family: 'Barlow Condensed', sans-serif; display: flex; align-items: center; gap: 6px; }
+  .nav-back:active { color: var(--white); }
+  .vid-counter { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; letter-spacing: 2px; color: var(--red); text-transform: uppercase; white-space: nowrap; }
+
+  /* ══ PAGE HEADER ══ */
+  .page-header { padding: 32px 20px 24px; border-bottom: 1px solid var(--border); }
+  .page-header h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(42px, 12vw, 88px); line-height: 0.92; letter-spacing: 2px; }
+  .page-header h1 span { color: var(--red); }
+  .header-sub { font-size: 13px; color: var(--gray); margin-top: 8px; letter-spacing: 1px; }
+
+  /* ══ CONTROLS ══ */
+  .controls { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; }
+  .controls-row1 { display: flex; gap: 10px; align-items: center; }
+  .search-wrap { position: relative; flex: 1; }
+  .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--gray); pointer-events: none; }
+  #searchInput { width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--white); padding: 11px 14px 11px 38px; font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none; -webkit-appearance: none; border-radius: 0; }
+  #searchInput:focus { border-color: var(--red); }
+  #searchInput::placeholder { color: var(--gray); }
+  .sort-sel { background: var(--card); border: 1px solid var(--border); color: var(--light); padding: 11px 12px; font-family: 'DM Sans', sans-serif; font-size: 13px; outline: none; -webkit-appearance: none; border-radius: 0; min-width: 100px; flex-shrink: 0; }
+
+  /* filter pill scroll */
+  .pills-wrap { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; display: flex; gap: 6px; padding-bottom: 2px; }
+  .pills-wrap::-webkit-scrollbar { display: none; }
+  .pill { flex-shrink: 0; background: var(--card); border: 1px solid var(--border); color: var(--gray); padding: 8px 16px; font-family: 'Barlow Condensed', sans-serif; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; touch-action: manipulation; white-space: nowrap; transition: all 0.15s; }
+  .pill:active, .pill.active { background: var(--red); border-color: var(--red); color: var(--white); }
+
+  /* view toggle */
+  .view-toggle { display: flex; gap: 3px; flex-shrink: 0; }
+  .view-btn { background: var(--card); border: 1px solid var(--border); color: var(--gray); width: 38px; height: 38px; cursor: pointer; display: flex; align-items: center; justify-content: center; touch-action: manipulation; }
+  .view-btn.active { background: var(--red); border-color: var(--red); color: var(--white); }
+
+  /* ══ VIDEO GRID ══ */
+  .videos-section { padding: 20px 20px calc(var(--safe-b) + 60px); }
+  .results-info { font-size: 12px; color: var(--gray); margin-bottom: 20px; }
+  .results-info span { color: var(--red); font-family: 'Barlow Condensed', sans-serif; font-size: 15px; }
+
+  #videoGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
+  .v-card { background: var(--card); position: relative; overflow: hidden; cursor: pointer; touch-action: manipulation; }
+  .v-card:active { opacity: 0.85; }
+  .v-thumb { position: relative; aspect-ratio: 9/16; overflow: hidden; background: #0d0d0d; }
+  .v-thumb video { width: 100%; height: 100%; object-fit: cover; opacity: 0.65; display: block; }
+  .v-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 36px; height: 36px; border: 1.5px solid rgba(255,255,255,0.7); border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(230,51,41,0.3); }
+  .v-num-badge { position: absolute; top: 8px; left: 8px; background: rgba(10,10,10,0.75); border: 1px solid var(--border); font-family: 'Barlow Condensed', sans-serif; font-size: 9px; letter-spacing: 2px; color: var(--gray); padding: 3px 8px; }
+  .v-info { padding: 10px 12px 12px; border-top: 1px solid var(--border); }
+  .v-title { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--white); margin-bottom: 2px; }
+  .v-sub { font-size: 11px; color: var(--gray); }
+
+  /* list view */
+  #videoGrid.list-view { grid-template-columns: 1fr; gap: 2px; }
+  #videoGrid.list-view .v-card { display: grid; grid-template-columns: 64px 1fr; }
+  #videoGrid.list-view .v-thumb { aspect-ratio: 9/16; height: 80px; width: 45px; }
+  #videoGrid.list-view .v-info { display: flex; flex-direction: column; justify-content: center; padding: 12px 16px; }
+  #videoGrid.list-view .v-title { font-size: 16px; }
+  #videoGrid.list-view .v-play { display: none; }
+  #videoGrid.list-view .v-num-badge { font-size: 8px; padding: 2px 6px; }
+
+  /* sticky load more */
+  .load-more-wrap { text-align: center; padding: 28px 0 0; }
+  .load-more-btn { background: transparent; border: 1px solid var(--border); color: var(--light); padding: 14px 40px; font-family: 'Barlow Condensed', sans-serif; font-size: 14px; letter-spacing: 3px; text-transform: uppercase; cursor: pointer; touch-action: manipulation; width: 100%; max-width: 320px; transition: all 0.18s; }
+  .load-more-btn:active { border-color: var(--red); color: var(--red); }
+
+  /* ══ MODAL ══ */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 1000; display: none; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); padding: 16px; }
+  .modal-overlay.active { display: flex; }
+  .modal-shell { width: 100%; max-width: 340px; background: var(--card); border: 1px solid var(--border); }
+  #modalVideo { width: 100%; aspect-ratio: 9/16; max-height: 72vh; object-fit: contain; display: block; background: #000; }
+  .modal-meta { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); }
+  .modal-title { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; }
+  .modal-close { background: none; border: none; color: var(--gray); font-family: 'Barlow Condensed', sans-serif; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; padding: 4px 8px; }
+  /* swipe nav arrows (desktop only) */
+  .modal-nav { display: none; }
+
+  /* ══ BOTTOM SAFE BAR ══ */
+  .safe-bar { height: var(--safe-b); background: var(--black); }
+
+  @keyframes fadeCard { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .v-card { animation: fadeCard 0.3s ease both; }
+
+  /* ══ TABLET 640px+ ══ */
+  @media (min-width: 640px) {
+    nav { padding: calc(var(--safe-t) + 14px) 32px 14px; }
+    .page-header { padding: 40px 32px 28px; }
+    .controls { padding: 16px 32px; flex-direction: row; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+    .controls-row1 { flex: 1; min-width: 260px; }
+    .pills-wrap { flex: none; order: 3; width: 100%; }
+    .videos-section { padding: 24px 32px calc(var(--safe-b) + 60px); }
+    #videoGrid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    #videoGrid.list-view { grid-template-columns: 1fr; }
+  }
+
+  /* ══ DESKTOP 900px+ ══ */
+  @media (min-width: 900px) {
+    nav { padding: calc(var(--safe-t) + 16px) 48px 16px; }
+    .logo { font-size: 26px; }
+    .page-header { padding: 60px 48px 40px; display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: end; }
+    .header-right { text-align: right; }
+    .header-big { font-family: 'Bebas Neue', sans-serif; font-size: 72px; line-height: 1; color: var(--border); }
+    .header-sub2 { font-size: 11px; letter-spacing: 3px; color: var(--gray); text-transform: uppercase; }
+    .controls { padding: 24px 48px; flex-direction: row; gap: 14px; align-items: center; flex-wrap: nowrap; }
+    .controls-row1 { flex: none; order: unset; }
+    .pills-wrap { flex: 1; order: unset; width: auto; }
+    .videos-section { padding: 32px 48px calc(var(--safe-b) + 80px); }
+    #videoGrid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    #videoGrid.list-view { grid-template-columns: 1fr; }
+    .v-card:hover { transform: translateY(-3px); }
+    .v-card:hover .v-thumb video { opacity: 0.88; transform: scale(1.04); }
+    .v-thumb video { transition: all 0.35s ease; }
+    .v-card { transition: transform 0.2s ease; }
+    .modal-shell { max-width: 400px; }
+    .modal-nav { display: flex; position: absolute; top: 50%; transform: translateY(-50%); background: rgba(10,10,10,0.7); border: none; color: var(--white); width: 44px; height: 64px; cursor: pointer; align-items: center; justify-content: center; font-size: 20px; transition: background 0.2s; }
+    .modal-nav:hover { background: var(--red); }
+    .modal-nav.prev { left: -60px; }
+    .modal-nav.next { right: -60px; }
+    .load-more-btn:hover { border-color: var(--red); color: var(--red); }
+    footer { flex-direction: row; padding: 48px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="logo">LEAF<span>GYM</span></a>
+  <div class="nav-right">
+    <a href="index.html" class="nav-back">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M8 2L4 6l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Home
+    </a>
+    <div class="vid-counter" id="navCounter">400 Reels</div>
+  </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div>
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:5px;color:var(--red);text-transform:uppercase;margin-bottom:10px;">Workout Library</div>
+    <h1>ALL <span>WORKOUTS</span><br>& REELS</h1>
+    <div class="header-sub">400 fitness reels · Free · No sign-up</div>
+  </div>
+  <div class="header-right">
+    <div class="header-big">400</div>
+    <div class="header-sub2">Total Videos</div>
+  </div>
+</div>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <div class="controls-row1">
+    <div class="search-wrap">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.4"/><path d="M10 10l2.5 2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <input type="text" id="searchInput" placeholder="Search reel #..." autocomplete="off" inputmode="search">
+    </div>
+    <select class="sort-sel" id="sortSelect">
+      <option value="asc">Low → High</option>
+      <option value="desc">High → Low</option>
+      <option value="random">Shuffle</option>
+    </select>
+    <div class="view-toggle">
+      <button class="view-btn active" id="gridViewBtn" title="Grid">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="1" y="1" width="5" height="5" rx="0.5"/><rect x="8" y="1" width="5" height="5" rx="0.5"/><rect x="1" y="8" width="5" height="5" rx="0.5"/><rect x="8" y="8" width="5" height="5" rx="0.5"/></svg>
+      </button>
+      <button class="view-btn" id="listViewBtn" title="List">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="1" y="2" width="12" height="2.5" rx="0.5"/><rect x="1" y="6" width="12" height="2.5" rx="0.5"/><rect x="1" y="10" width="12" height="2.5" rx="0.5"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="pills-wrap" id="pillsWrap">
+    <button class="pill active" data-filter="all">All</button>
+    <button class="pill" data-filter="1-50">1–50</button>
+    <button class="pill" data-filter="51-100">51–100</button>
+    <button class="pill" data-filter="101-200">101–200</button>
+    <button class="pill" data-filter="201-300">201–300</button>
+    <button class="pill" data-filter="301-400">301–400</button>
+  </div>
+</div>
+
+<!-- VIDEOS -->
+<div class="videos-section">
+  <div class="results-info">Showing <span id="countDisplay">0</span> videos</div>
+  <div id="videoGrid"></div>
+  <div class="load-more-wrap">
+    <button class="load-more-btn" id="loadMoreBtn" onclick="loadMore()">Load More</button>
+  </div>
+</div>
+
+<div class="safe-bar"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <button class="modal-nav prev" onclick="navigateModal(-1)">‹</button>
+  <div class="modal-shell">
+    <video id="modalVideo" controls autoplay playsinline></video>
+    <div class="modal-meta">
+      <div class="modal-title" id="modalTitle">Reel #001</div>
+      <button class="modal-close" onclick="closeModal()">✕ Close</button>
+    </div>
+  </div>
+  <button class="modal-nav next" onclick="navigateModal(1)">›</button>
+</div>
+
+<!-- DISCLAIMER MODAL -->
+<div class="modal-overlay" id="disclaimerModal" style="z-index: 10000; padding: 16px;">
+  <div class="modal-shell" style="padding: 24px; max-width: 420px; text-align: left; background: var(--card); border: 1px solid var(--border);">
+    <h2 style="font-family: 'Bebas Neue', sans-serif; font-size: 32px; margin-bottom: 12px; color: var(--red);">Disclaimer & Usage Notice</h2>
+    <p style="font-size: 14px; color: var(--light); margin-bottom: 24px; line-height: 1.6;">
+      Because the videos on this platform are grabbed from public sources, we are not the original copyright holders. <strong>If you choose to download, take, or use any of these videos on other platforms, you do so entirely at your own risk.</strong>
+      <br><br>Leaf Gym is strictly not responsible for any copyright strikes, takedowns, or legal issues you may face from using or distributing these videos elsewhere.
+    </p>
+    <button class="load-more-btn" style="width: 100%; max-width: 100%; border-color: var(--red); color: var(--white); background: var(--red);" onclick="acceptDisclaimer()">I Understand & Agree</button>
+  </div>
+</div>
+
+<script>
+  // Disclaimer Logic
+  window.addEventListener('DOMContentLoaded', () => {
+    if (!localStorage.getItem('leafGymDisclaimerAccepted')) {
+      document.getElementById('disclaimerModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+  });
+
+  function acceptDisclaimer() {
+    localStorage.setItem('leafGymDisclaimerAccepted', 'true');
+    document.getElementById('disclaimerModal').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  // Cursor
+  const cursor = document.getElementById('cursor'), ring = document.getElementById('cursorRing');
+  if (window.matchMedia('(pointer:fine)').matches && cursor) {
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX - 5 + 'px'; cursor.style.top = e.clientY - 5 + 'px';
+      ring.style.left = e.clientX - 18 + 'px'; ring.style.top = e.clientY - 18 + 'px';
+    });
+  }
+
+  // State
+  const TOTAL = 400, PAGE = 40;
+  let allNums = Array.from({length: TOTAL}, (_, i) => i + 1);
+  let filtered = [...allNums], displayed = 0, modalIdx = 0;
+  let curFilter = 'all', curSort = 'asc', curSearch = '';
+
+  const names = ['Full Body Burn','Core Power','HIIT Blast','Strength Flow','Upper Blast','Leg Day','Cardio Surge','Ab Shred','Glute Focus','Arm Pump','Shoulder Press','Back Attack','Chest Day','Mobility Flow','Speed Drill','Power Circuit','Endurance Run','Stretch Session','Cool Down','Warm Up','Plank Challenge','Jump Squats','Push Up Burn','Row & Pull','Deadlift Form','Box Jumps','Burpee Burn','Mountain Climbers','Sprint Intervals','Yoga Flow'];
+  const wname = n => names[(n-1) % names.length];
+  const vurl = n => `https://huggingface.co/datasets/Antrikshhsjidv/Gym/resolve/main/Fitness%20Workout%20Reels%20-%20profilecard.in%20-%20%20(${n}).mp4`;
+
+  function applyFilters() {
+    let nums = [...allNums];
+    if (curFilter !== 'all') { const [a,b] = curFilter.split('-').map(Number); nums = nums.filter(n => n >= a && n <= b); }
+    if (curSearch) nums = nums.filter(n => String(n).includes(curSearch) || wname(n).toLowerCase().includes(curSearch.toLowerCase()));
+    if (curSort === 'desc') nums.reverse();
+    if (curSort === 'random') nums.sort(() => Math.random()-0.5);
+    filtered = nums; displayed = 0;
+    document.getElementById('videoGrid').innerHTML = '';
+    document.getElementById('countDisplay').textContent = filtered.length;
+    document.getElementById('navCounter').textContent = filtered.length + ' Reels';
+    document.getElementById('loadMoreBtn').style.display = filtered.length > PAGE ? 'block' : 'none';
+    loadMore();
+  }
+
+  function loadMore() {
+    const grid = document.getElementById('videoGrid');
+    const chunk = filtered.slice(displayed, displayed + PAGE);
+    chunk.forEach((n, i) => {
+      const card = document.createElement('div');
+      card.className = 'v-card';
+      card.style.animationDelay = (i * 0.025) + 's';
+      const isListView = grid.classList.contains('list-view');
+      card.innerHTML = `
+        <div class="v-thumb">
+          <video src="${vurl(n)}" muted loop playsinline preload="none"
+            onmouseenter="this.play()" onmouseleave="this.pause();this.currentTime=0">
+          </video>
+          <div class="v-num-badge">REEL #${String(n).padStart(3,'0')}</div>
+          ${!isListView ? `<div class="v-play"><svg width="10" height="12" viewBox="0 0 10 12" fill="white"><path d="M0 0l10 6L0 12V0z"/></svg></div>` : ''}
+        </div>
+        <div class="v-info">
+          <div class="v-title">${wname(n)}</div>
+          <div class="v-sub">Fitness Reel · #${n}</div>
+        </div>`;
+      card.addEventListener('click', () => { modalIdx = filtered.indexOf(n); openModal(n); });
+      // touch: load video on touchstart
+      card.addEventListener('touchstart', () => {
+        const v = card.querySelector('video');
+        if (v && v.readyState === 0) { v.load(); }
+      }, { passive: true });
+      grid.appendChild(card);
+    });
+    displayed += chunk.length;
+    if (displayed >= filtered.length) document.getElementById('loadMoreBtn').style.display = 'none';
+  }
+
+  // Swipe-to-dismiss modal
+  let touchStartY = 0;
+  document.addEventListener('touchstart', e => { touchStartY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (!document.getElementById('modalOverlay').classList.contains('active')) return;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (dy > 80) closeModal(); // swipe down to close
+  }, { passive: true });
+
+  // Modal
+  function openModal(n) {
+    document.getElementById('modalVideo').src = vurl(n);
+    document.getElementById('modalTitle').textContent = `REEL #${String(n).padStart(3,'0')} — ${wname(n)}`;
+    document.getElementById('modalOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    document.getElementById('modalVideo').src = '';
+    document.getElementById('modalOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+  function navigateModal(dir) {
+    modalIdx = (modalIdx + dir + filtered.length) % filtered.length;
+    openModal(filtered[modalIdx]);
+  }
+  document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target === document.getElementById('modalOverlay')) closeModal(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+    if (e.key === 'ArrowRight') navigateModal(1);
+    if (e.key === 'ArrowLeft') navigateModal(-1);
+  });
+
+  // Controls
+  document.querySelectorAll('.pill').forEach(p => p.addEventListener('click', () => {
+    document.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active'); curFilter = p.dataset.filter; applyFilters();
+  }));
+  document.getElementById('searchInput').addEventListener('input', e => { curSearch = e.target.value.trim(); applyFilters(); });
+  document.getElementById('sortSelect').addEventListener('change', e => { curSort = e.target.value; applyFilters(); });
+
+  // View toggle
+  document.getElementById('gridViewBtn').addEventListener('click', () => {
+    document.getElementById('videoGrid').classList.remove('list-view');
+    document.getElementById('gridViewBtn').classList.add('active');
+    document.getElementById('listViewBtn').classList.remove('active');
+  });
+  document.getElementById('listViewBtn').addEventListener('click', () => {
+    document.getElementById('videoGrid').classList.add('list-view');
+    document.getElementById('listViewBtn').classList.add('active');
+    document.getElementById('gridViewBtn').classList.remove('active');
+  });
+
+  applyFilters();
+</script>
+</body>
+</html>

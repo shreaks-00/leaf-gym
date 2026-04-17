@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Terms & Conditions — LEAF GYM</title>
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=Barlow+Condensed:wght@600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --black: #0a0a0a;
+      --charcoal: #111111;
+      --card: #161616;
+      --card-h: #1e1e1e;
+      --border: #222222;
+      --red: #e63329;
+      --red-dim: #8c1e1a;
+      --white: #f5f0eb;
+      --gray: #7a7672;
+      --light: #c8c2bb;
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ══ NAV ══ */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: calc(var(--safe-t) + 12px) 20px 12px;
+      background: rgba(10, 10, 10, 0.96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      letter-spacing: 4px;
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .logo span {
+      color: var(--red);
+    }
+
+    .nav-right {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .nav-back {
+      color: var(--gray);
+      text-decoration: none;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-family: 'Barlow Condensed', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-back:active {
+      color: var(--white);
+    }
+
+    /* ══ PAGE HEADER ══ */
+    .page-header {
+      padding: 32px 20px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-header h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(42px, 12vw, 88px);
+      line-height: 0.92;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .page-header h1 span {
+      color: var(--red);
+    }
+
+    /* ══ CONTENT ══ */
+    .content-section {
+      padding: 40px 20px calc(var(--safe-b) + 80px);
+      max-width: 800px;
+      margin: 0 auto;
+      color: var(--light);
+    }
+
+    .content-section h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 22px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--white);
+      margin: 32px 0 12px 0;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .content-section p {
+      margin-bottom: 18px;
+      font-size: 15px;
+    }
+
+    /* ══ TABLET 640px+ ══ */
+    @media (min-width: 640px) {
+      nav {
+        padding: calc(var(--safe-t) + 14px) 32px 14px;
+      }
+
+      .page-header {
+        padding: 40px 32px 28px;
+        text-align: center;
+      }
+
+      .content-section {
+        padding: 50px 32px calc(var(--safe-b) + 80px);
+      }
+    }
+
+    /* ══ DESKTOP 900px+ ══ */
+    @media (min-width: 900px) {
+      nav {
+        padding: calc(var(--safe-t) + 16px) 48px 16px;
+      }
+
+      .logo {
+        font-size: 26px;
+      }
+
+      .page-header {
+        padding: 60px 48px 40px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="logo">LEAF<span>GYM</span></a>
+    <div class="nav-right">
+      <a href="index.html" class="nav-back">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M8 2L4 6l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        Home
+      </a>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div
+      style="font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:5px;color:var(--red);text-transform:uppercase;margin-bottom:10px;">
+      Legal</div>
+    <h1>TERMS & <span>CONDITIONS</span></h1>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content-section">
+    <p>Please read these Terms and Conditions carefully before using the Leaf Gym website.</p>
+
+    <h2>1. Video Content Disclaimer & Third-Party Usage</h2>
+    <p>The videos provided on this platform are not copyrighted by the Leaf Gym. We source and compile these fitness and
+      workout videos from the internet.</p>
+    <p>Because these videos are grabbed from public sources, we are not the original copyright holders. <strong>If you
+        choose to download, take, or use any of these videos on other platforms, you do so entirely at your own
+        risk.</strong> Leaf Gym is strictly not responsible for any copyright strikes, takedowns, or legal issues you
+      may face from using or distributing these videos elsewhere.</p>
+
+    <h2>2. Assumption of Risk & Liability</h2>
+    <p>Participating in any exercise program carries inherent risks of injury. <strong>If you choose to use or follow
+        any of the workouts in these videos, you are doing so entirely at your own risk.</strong></p>
+    <p>Leaf Gym, its website administrators, and its creators are strictly not responsible or liable for any injuries,
+      damages, or health problems that may result from watching, attempting, or following the videos provided on this
+      site.</p>
+
+    <h2>3. No Professional Advice</h2>
+    <p>The content found on this site is not intended to be a substitute for professional medical or fitness advice,
+      diagnosis, or training. Always seek the advice of your physician or other qualified health provider before
+      starting a new fitness regimen.</p>
+  </div>
+
+</body>
+
+</html>
